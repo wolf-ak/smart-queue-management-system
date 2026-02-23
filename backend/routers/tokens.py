@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import SessionLocal
-from models import Department, Token
+from models import Department, Tokens
 from schemas import TokenCreate
 
 router = APIRouter()
@@ -17,15 +17,19 @@ def get_db():
 
 @router.post("/generate")
 def generate_token(data: TokenCreate, db: Session = Depends(get_db)):
-    department = db.query(Department).filter(
-        Department.id == data.department_id
-    ).first()
+
+    department = (
+        db.query(Department)
+        .filter(Department.id == data.department_id)
+        .with_for_update()
+        .first()
+    )
 
     if not department:
-        return {"error": "Department not found"}
+        raise HTTPException(status_code=404, detail="Department not found")
 
     if department.is_paused:
-        return {"error": "Department is currently paused"}
+        raise HTTPException(status_code=400, detail="Department is currently paused")
 
     department.current_token_number += 1
 
