@@ -11,7 +11,7 @@ class Department(Base):
     current_token_number = Column(Integer, default=0)
     is_paused = Column(Boolean, default=False)
 
-    tokens= relationship("Token", back_populates="department")
+    tokens= relationship("Tokens", back_populates="department")
 
 class Tokens(Base):
     __tablename__ = "tokens"
